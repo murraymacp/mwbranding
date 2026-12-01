@@ -12,6 +12,12 @@
  *   const doc = new Document(B.docShell({ children, logoBuffer, meta }));
  *
  * Keep this file and brand.json in the brand asset repo alongside the logos.
+ *
+ * Layout rule: a heading is always on the same page as the content it introduces.
+ * h1, h2 and h3 carry keepNext; paramTable keeps its rows together and with what
+ * follows; matrixTable keeps its header row with the first data row. Where a priced
+ * group heading introduces a list (budgets, quotes), put heading and list in one
+ * table row with cantSplit so no renderer can separate them.
  */
 
 const fs = require('fs');
@@ -131,6 +137,7 @@ function body(text, o = {}) {
     children: [run(text, o)],
     alignment: o.align || AlignmentType.LEFT,
     spacing: { after: o.after === undefined ? 120 : o.after, line: 260 },
+    keepNext: !!o.keepNext,
   });
 }
 
@@ -142,6 +149,7 @@ function h1(text, o = {}) {
     spacing: { before: o.pageBreakBefore ? 0 : 320, after: 200 },
     indent: { left: 110, right: 110 },
     outlineLevel: 0,
+    keepNext: true,                       // never strand a heading at the foot of a page
     pageBreakBefore: !!o.pageBreakBefore,
   });
 }
@@ -153,6 +161,7 @@ function h2(text) {
     spacing: { before: 260, after: 120 },
     border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: C.tintMid, space: 4 } },
     outlineLevel: 1,
+    keepNext: true,
   });
 }
 
@@ -161,6 +170,7 @@ function h3(text) {
     children: [run(text, { size: T.type.sizes.h3, bold: true, color: C.textBody })],
     spacing: { before: 180, after: 80 },
     outlineLevel: 2,
+    keepNext: true,
   });
 }
 
@@ -219,13 +229,13 @@ function paramTable(rows, labelWidth = 3000) {
           shading: { type: ShadingType.CLEAR, fill: C.tintPale, color: 'auto' },
           margins: { top: 90, bottom: 90, left: 140, right: 140 },
           verticalAlign: VerticalAlign.CENTER,
-          children: [body(label, { bold: true, size: T.type.sizes.tableBody, after: 0 })],
+          children: [body(label, { bold: true, size: T.type.sizes.tableBody, after: 0, keepNext: true })],
         }),
         new TableCell({
           width: { size: valueWidth, type: WidthType.DXA },
           margins: { top: 90, bottom: 90, left: 140, right: 140 },
           verticalAlign: VerticalAlign.CENTER,
-          children: [body(value, { size: T.type.sizes.tableBody, after: 0 })],
+          children: [body(value, { size: T.type.sizes.tableBody, after: 0, keepNext: true })],
         }),
       ],
     })),
@@ -248,6 +258,7 @@ function matrixTable(headers, rows, widths) {
       color: o.color || C.textBody,
       size: T.type.sizes.tableBody,
       after: 0,
+      keepNext: !!o.keepNext,
     })],
   });
 
@@ -266,7 +277,7 @@ function matrixTable(headers, rows, widths) {
       new TableRow({
         tableHeader: true,
         cantSplit: true,
-        children: headers.map((h, i) => cell(h, { w: cols[i], fill: C.navy, color: C.white, bold: true })),
+        children: headers.map((h, i) => cell(h, { w: cols[i], fill: C.navy, color: C.white, bold: true, keepNext: true })),
       }),
       ...rows.map((r, ri) => new TableRow({
         cantSplit: true,
