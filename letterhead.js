@@ -11,7 +11,7 @@
  *
  * Usage:
  *   const LH = require('./letterhead');
- *   const doc = await LH.letterDocument(spec);   // spec described in README
+ *   const doc = await LH.letterDocument(spec);   // see examples/letter.example.json
  *   await LH.write(doc, 'out/letter.docx');
  */
 

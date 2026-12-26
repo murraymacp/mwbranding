@@ -17,6 +17,7 @@ const META = {
   clientName: '{{CLIENT_NAME}}',
   confidentiality: '{{CONFIDENTIALITY}}',
   documentRef: '{{DOCUMENT_REF}}',
+  version: '{{VERSION}}',
   issueDate: '{{ISSUE_DATE}}',
 };
 
@@ -40,7 +41,8 @@ const META = {
       ['Submitted by', 'Munro Wilson Limited'],
       ['Document Reference', '{{DOCUMENT_REF}}'],
       ['Contract Basis', '{{CONTRACT_BASIS}}'],
-      ['Issue Date', '{{ISSUE_DATE}}'],
+      ['Version', '{{VERSION}}'],
+      ['Date', '{{ISSUE_DATE}}'],
       ['Offer Valid For', '{{VALIDITY_PERIOD}}'],
       ['Target Completion', '{{TARGET_COMPLETION}}'],
       ['Consultant / Specification', '{{CONSULTANT_REF}}'],

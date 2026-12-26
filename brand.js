@@ -12,12 +12,6 @@
  *   const doc = new Document(B.docShell({ children, logoBuffer, meta }));
  *
  * Keep this file and brand.json in the brand asset repo alongside the logos.
- *
- * Layout rule: a heading is always on the same page as the content it introduces.
- * h1, h2 and h3 carry keepNext; paramTable keeps its rows together and with what
- * follows; matrixTable keeps its header row with the first data row. Where a priced
- * group heading introduces a list (budgets, quotes), put heading and list in one
- * table row with cantSplit so no renderer can separate them.
  */
 
 const fs = require('fs');
@@ -598,11 +592,16 @@ function header(logoBuffer, { documentTitle, clientName }) {
           }),
         ],
       })],
-    })],
+    }),
+    // Holds the body clear of the header rule when a heading lands at the top of a page.
+    new Paragraph({ children: [], spacing: { before: 0, after: 100, line: 120, lineRule: 'exact' } })],
   });
 }
 
-function footer({ confidentiality, documentRef, issueDate }) {
+function footer({ confidentiality, documentRef, version, issueDate }) {
+  if (!/^(Version \d\d\.(?!00)\d\d|Issue (?!00)\d\d|\{\{VERSION\}\})$/.test(version || '')) {
+    throw new Error(`footer(): meta.version must be "Version 00.01" or "Issue 01" - received ${JSON.stringify(version)}.`);
+  }
   const registrationLine = footerRegistration();
   const kids = [
     new Paragraph({
@@ -610,7 +609,7 @@ function footer({ confidentiality, documentRef, issueDate }) {
       spacing: { before: 60, after: 0 },
       border: { top: { style: BorderStyle.SINGLE, size: 4, color: C.tintMid, space: 6 } },
       children: [
-        run(`${confidentiality}  |  Ref: ${documentRef}  |  Issue: ${issueDate}  |  Page `,
+        run(`${confidentiality}  |  Ref: ${documentRef}  |  ${version}  |  Date: ${issueDate}  |  Page `,
           { size: T.type.sizes.small, color: C.textMuted }),
         new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: pt(T.type.sizes.small), color: C.textMuted }),
         run(' of ', { size: T.type.sizes.small, color: C.textMuted }),
@@ -619,11 +618,12 @@ function footer({ confidentiality, documentRef, issueDate }) {
     }),
   ];
   if (registrationLine) {
-    kids.push(new Paragraph({
+    // Two deliberate lines, as one line wraps in the middle of the VAT number.
+    registrationLine.split(/ (?=Registered Office)/).forEach((text, i) => kids.push(new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 40, after: 0 },
-      children: [run(registrationLine, { size: T.type.sizes.caption, color: C.textMuted })],
-    }));
+      spacing: { before: i ? 0 : 40, after: 0 },
+      children: [run(text, { size: T.type.sizes.caption, color: C.textMuted })],
+    })));
   }
   return new Footer({ children: kids });
 }

@@ -4,3 +4,6 @@ node_modules/
 MW-*.docx
 out/
 letters/
+__pycache__/
+package.json
+package-lock.json
