@@ -29,7 +29,9 @@ SIZES = {'A4': (297, 210), 'A3': (420, 297), 'A2': (594, 420), 'A1': (841, 594),
 MARGIN, PANEL, PAD = 10, 74, 3
 DEFAULT_NOTES = ['All dimensions are in millimetres unless stated otherwise.',
                  'Print at actual size on the sheet size shown.']
-NUMBER = re.compile(r'^MW-[A-Z]{2,4}-[A-Z]-\d{3}$')
+# Type is the form code in the UK National Annex (2021) to BS EN ISO 19650-2:
+# D drawing, G diagram, L list. MW-ABB-S-001 was issued before this was adopted.
+NUMBER = re.compile(r'^(MW-[A-Z]{2,4}-[DGL]-\d{3}|MW-ABB-S-001)$')
 REVISION, ISSUE = re.compile(r'^\d\d\.(?!00)\d\d$'), re.compile(r'^Issue (?!00)\d\d$')
 
 
@@ -60,7 +62,7 @@ class Brand:
 def check(s):
     n = s.get('number', '')
     if n and not NUMBER.match(n):
-        raise SystemExit(f'Drawing number must look like MW-ABB-S-001, not "{n}".')
+        raise SystemExit(f'Drawing number must look like MW-ABB-G-001 (D drawing, G diagram, L list), not "{n}".')
     v = s.get('version', '')
     if not v:
         return
